@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Python 数据清洗实践记录 | penghaoming 的劳动纪实</title><meta name="author" content="彭浩銘"><meta name="copyright" content="彭浩銘"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="96,398 行原始数据到 64,029 行可用数据：清洗步骤、手工与自动化的对比与思考。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 数据清洗实践记录">
+<meta property="og:url" content="https://kdy15677412829-collab.github.io/2026/12/23/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/index.html">
+<meta property="og:site_name" content="penghaoming 的劳动纪实">
+<meta property="og:description" content="96,398 行原始数据到 64,029 行可用数据：清洗步骤、手工与自动化的对比与思考。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kdy15677412829-collab.github.io/img/cover-data.svg">
+<meta property="article:published_time" content="2026-12-23T03:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:46:15.585Z">
+<meta property="article:author" content="彭浩銘">
+<meta property="article:tag" content="劳动教育">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="Pandas">
+<meta property="article:tag" content="数据清洗">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kdy15677412829-collab.github.io/img/cover-data.svg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Python 数据清洗实践记录",
+  "url": "https://kdy15677412829-collab.github.io/2026/12/23/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/",
+  "image": "https://kdy15677412829-collab.github.io/img/cover-data.svg",
+  "datePublished": "2026-12-23T03:00:00.000Z",
+  "dateModified": "2026-12-23T08:46:15.585Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "彭浩銘",
+      "url": "https://kdy15677412829-collab.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://kdy15677412829-collab.github.io/2026/12/23/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Python 数据清洗实践记录',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.svg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">3</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">6</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/labor/"><i class="fa-fw fas fa-seedling"></i><span> 纪实</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/cover-data.svg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">penghaoming 的劳动纪实</span></a><a class="nav-page-title" href="/"><span class="site-name">Python 数据清洗实践记录</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/labor/"><i class="fa-fw fas fa-seedling"></i><span> 纪实</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Python 数据清洗实践记录</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-23T03:00:00.000Z" title="发表于 2026-12-23 11:00:00">2026-12-23</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-23T08:46:15.585Z" title="更新于 2026-12-23 16:46:15">2026-12-23</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">数据清洗</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="一、实践背景：为什么需要清洗数据"><a href="#一、实践背景：为什么需要清洗数据" class="headerlink" title="一、实践背景：为什么需要清洗数据"></a>一、实践背景：为什么需要清洗数据</h2><p>《Python 程序设计》课上拿到一份“上海餐饮数据”，它有 9 万多行，但直接拿来统计会出错：重复的店反复计数、评分里的 0 把平均值拉低、坐标越界的数据混在里面。<strong>数据清洗看起来是杂活，实际上决定了后面所有分析可不可信。</strong> 我用 Pandas 写了一个脚本，把六个步骤固化成可重复运行的流程。</p>
+<h2 id="二、数据来源与原始数据的问题"><a href="#二、数据来源与原始数据的问题" class="headerlink" title="二、数据来源与原始数据的问题"></a>二、数据来源与原始数据的问题</h2><p>数据源：课程下发的 <code>上海餐饮数据.csv</code>，共 <strong>96,398 行 × 12 列</strong>（类别、行政区、点评数、口味、环境、服务、人均消费、城市、Lng、Lat，另有两列全空列）。</p>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>具体表现</th>
+<th>数量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无效字段</td>
+<td>2 个全空列、1 个常量列“城市”</td>
+<td>12 列 → 9 列</td>
+</tr>
+<tr>
+<td>格式不统一</td>
+<td>行政区字段带前导空格</td>
+<td>文本列全部 strip</td>
+</tr>
+<tr>
+<td>完全重复</td>
+<td>所有字段完全一致的行</td>
+<td>18,714 行</td>
+</tr>
+<tr>
+<td>业务重复</td>
+<td>类别&#x2F;行政区&#x2F;经纬度相同的同店记录</td>
+<td>13,531 行</td>
+</tr>
+<tr>
+<td>关键字段缺失</td>
+<td>类别或行政区为空</td>
+<td>115 行</td>
+</tr>
+<tr>
+<td>伪缺失值</td>
+<td>口味&#x2F;环境&#x2F;服务 &#x3D; 0（实际是“未评分”）</td>
+<td>三字段各 12,819 条</td>
+</tr>
+<tr>
+<td>异常值</td>
+<td>经纬度超出上海范围</td>
+<td>9 行</td>
+</tr>
+</tbody></table>
+<h2 id="三、清洗思路与技术方案"><a href="#三、清洗思路与技术方案" class="headerlink" title="三、清洗思路与技术方案"></a>三、清洗思路与技术方案</h2><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>处理内容</th>
+<th>处理结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务 1</td>
+<td>读取 CSV，创建副本，探查行列数与列名</td>
+<td>96,398 行 × 12 列</td>
+</tr>
+<tr>
+<td>任务 2</td>
+<td>删除全空列（2 列），删除常量列“城市”，文本列去前后空格</td>
+<td>96,398 行 × 9 列</td>
+</tr>
+<tr>
+<td>任务 3</td>
+<td>删除全字段完全重复行；再按【类别、行政区、Lng、Lat】业务去重</td>
+<td>删 18,714 + 13,531 行，剩 64,153 行</td>
+</tr>
+<tr>
+<td>任务 4</td>
+<td>类别、行政区缺失整行删除；评分 0 替换为 NaN 后用中位数填充</td>
+<td>删 115 行；填充后中位数 口味 7.3 &#x2F; 环境 7.2 &#x2F; 服务 7.3</td>
+</tr>
+<tr>
+<td>任务 5</td>
+<td>过滤 Lng ∉ [120.85, 122.12] 或 Lat ∉ [30.68, 31.88] 的越界坐标</td>
+<td>删 9 行</td>
+</tr>
+<tr>
+<td>任务 6</td>
+<td>重置索引并导出 CSV &#x2F; XLSX</td>
+<td>最终 64,029 行 × 9 列</td>
+</tr>
+</tbody></table>
+<h2 id="四、Python-实现过程"><a href="#四、Python-实现过程" class="headerlink" title="四、Python 实现过程"></a>四、Python 实现过程</h2><p>核心代码（完整脚本 <code>result.py</code>，与课程提交的脚本一致）：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line">df = pd.<span class="title function_ invoke__">read_csv</span>(<span class="string">&quot;上海餐饮数据.csv&quot;</span>, encoding=<span class="string">&quot;utf-8-sig&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. 删除全空列、常量列，文本列去首尾空格</span></span><br><span class="line">df = df.<span class="title function_ invoke__">dropna</span>(axis=<span class="number">1</span>, how=<span class="string">&quot;all&quot;</span>)</span><br><span class="line">df = df.<span class="title function_ invoke__">drop</span>(columns=[c <span class="keyword">for</span> c <span class="keyword">in</span> df.<span class="property">columns</span> <span class="keyword">if</span> df[c].<span class="title function_ invoke__">nunique</span>(dropna=<span class="literal">False</span>) == <span class="number">1</span>])</span><br><span class="line"><span class="keyword">for</span> c <span class="keyword">in</span> df.<span class="title function_ invoke__">select_dtypes</span>(include=[<span class="string">&quot;object&quot;</span>, <span class="string">&quot;str&quot;</span>]).<span class="property">columns</span>:</span><br><span class="line">    df[c] = df[c].<span class="title function_ invoke__">astype</span>(<span class="string">&quot;string&quot;</span>).<span class="property">str</span>.<span class="title function_ invoke__">strip</span>()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 去重：先全字段完全重复，再按业务字段去重</span></span><br><span class="line">df = df.<span class="title function_ invoke__">drop_duplicates</span>()</span><br><span class="line">df = df.<span class="title function_ invoke__">drop_duplicates</span>(subset=[<span class="string">&quot;类别&quot;</span>, <span class="string">&quot;行政区&quot;</span>, <span class="string">&quot;Lng&quot;</span>, <span class="string">&quot;Lat&quot;</span>], keep=<span class="string">&quot;first&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 关键字段缺失整行删除；评分 0 视为伪缺失，用中位数填充</span></span><br><span class="line">df = df.<span class="title function_ invoke__">dropna</span>(subset=[<span class="string">&quot;类别&quot;</span>, <span class="string">&quot;行政区&quot;</span>])</span><br><span class="line"><span class="keyword">for</span> c <span class="keyword">in</span> [<span class="string">&quot;口味&quot;</span>, <span class="string">&quot;环境&quot;</span>, <span class="string">&quot;服务&quot;</span>]:</span><br><span class="line">    df[c] = df[c].<span class="title function_ invoke__">replace</span>(<span class="number">0</span>, np.<span class="property">nan</span>)</span><br><span class="line">    df[c] = df[c].<span class="title function_ invoke__">fillna</span>(df[c].<span class="title function_ invoke__">median</span>())</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 过滤经纬度越界数据并导出</span></span><br><span class="line">df = df[df[<span class="string">&quot;Lng&quot;</span>].<span class="title function_ invoke__">between</span>(<span class="number">120.85</span>, <span class="number">122.12</span>) &amp; df[<span class="string">&quot;Lat&quot;</span>].<span class="title function_ invoke__">between</span>(<span class="number">30.68</span>, <span class="number">31.88</span>)].<span class="title function_ invoke__">reset_index</span>(drop=<span class="literal">True</span>)</span><br><span class="line">df.<span class="title function_ invoke__">to_csv</span>(<span class="string">&quot;上海餐饮_清洗后.csv&quot;</span>, index=<span class="literal">False</span>, encoding=<span class="string">&quot;utf-8-sig&quot;</span>)</span><br><span class="line">df.<span class="title function_ invoke__">to_excel</span>(<span class="string">&quot;上海餐饮_清洗后.xlsx&quot;</span>, index=<span class="literal">False</span>, engine=<span class="string">&quot;openpyxl&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>每一步都 <code>print</code> 行数，方便核对有没有误删，这是手工操作很难做到的可追溯性。</p>
+<h2 id="五、清洗前后的结果对比"><a href="#五、清洗前后的结果对比" class="headerlink" title="五、清洗前后的结果对比"></a>五、清洗前后的结果对比</h2><div class="stat-grid">
+  <div class="stat-card"><span class="num">96,398</span><span class="label">原始数据行数</span></div>
+  <div class="stat-card"><span class="num">32,245</span><span class="label">删除重复行</span></div>
+  <div class="stat-card"><span class="num">12,819</span><span class="label">每字段 0 值填充</span></div>
+  <div class="stat-card"><span class="num">64,029</span><span class="label">最终可用行数</span></div>
+</div>
+
+<p><img src="/img/clean-chart.svg" alt="清洗各阶段行数与被清理的问题数据"></p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>清洗前</th>
+<th>清洗后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>行数</td>
+<td>96,398</td>
+<td>64,029</td>
+</tr>
+<tr>
+<td>列数</td>
+<td>12（含 2 空列 + 1 常量列）</td>
+<td>9</td>
+</tr>
+<tr>
+<td>完全重复行</td>
+<td>18,714</td>
+<td>0</td>
+</tr>
+<tr>
+<td>关键字段缺失</td>
+<td>115 行</td>
+<td>0</td>
+</tr>
+<tr>
+<td>评分 0 值</td>
+<td>每字段 12,819 条</td>
+<td>0（已用中位数填充）</td>
+</tr>
+<tr>
+<td>经纬度越界</td>
+<td>9 行</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<h3 id="5-1-清洗前（原始数据前-50-行）"><a href="#5-1-清洗前（原始数据前-50-行）" class="headerlink" title="5.1 清洗前（原始数据前 50 行）"></a>5.1 清洗前（原始数据前 50 行）</h3><div style="overflow-x:auto;font-size:12px"><p class="note">原始数据：含 2 个空列、“城市”常量列，行政区带前导空格，存在重复与 0 值。</p><table border="1" cellspacing="0" cellpadding="3"><thead><tr><th>类别</th><th>行政区</th><th>点评数</th><th>口味</th><th>环境</th><th>服务</th><th>人均消费</th><th>城市</th><th>Lng</th><th>Lat</th><th>Unnamed: 10</th><th>Unnamed: 11</th></tr></thead><tbody><tr><td>烧烤</td><td> 浦东新区</td><td>176</td><td>8.0</td><td>8.6</td><td>7.9</td><td>124</td><td>上海市</td><td>121.9678597</td><td>30.88447665</td><td></td><td></td></tr><tr><td>美食</td><td> 闵行区</td><td>2</td><td>6.1</td><td>6.5</td><td>6.3</td><td>0</td><td>上海市</td><td>121.9677809</td><td>30.88381825</td><td></td><td></td></tr><tr><td>粤菜</td><td> 浦东新区</td><td>141</td><td>6.7</td><td>7.2</td><td>6.6</td><td>141</td><td>上海市</td><td>121.933142</td><td>30.89322409</td><td></td><td></td></tr><tr><td>海鲜</td><td> 浦东新区</td><td>76</td><td>7.2</td><td>7.2</td><td>7.3</td><td>148</td><td>上海市</td><td>121.9260623</td><td>30.89986826</td><td></td><td></td></tr><tr><td>烧烤</td><td> 浦东新区</td><td>600</td><td>7.2</td><td>7.6</td><td>7.0</td><td>143</td><td>上海市</td><td>121.9258774</td><td>30.90109977</td><td></td><td></td></tr><tr><td>本菜</td><td> 嘉定区</td><td>69</td><td>8.2</td><td>8.9</td><td>8.4</td><td>66</td><td>上海市</td><td>121.925866</td><td>30.90638367</td><td></td><td></td></tr><tr><td>本菜</td><td> 嘉定区</td><td>69</td><td>8.2</td><td>8.9</td><td>8.4</td><td>66</td><td>上海市</td><td>121.925866</td><td>30.90638367</td><td></td><td></td></tr><tr><td>浙菜</td><td> 浦东新区</td><td>21</td><td>7.0</td><td>7.0</td><td>6.9</td><td>146</td><td>上海市</td><td>121.9235668</td><td>30.90046394</td><td></td><td></td></tr><tr><td>海鲜</td><td> 浦东新区</td><td>46</td><td>6.1</td><td>6.2</td><td>6.0</td><td>77</td><td>上海市</td><td>121.9226238</td><td>30.89948559</td><td></td><td></td></tr><tr><td>烧烤</td><td> 浦东新区</td><td>4</td><td>6.9</td><td>6.9</td><td>6.9</td><td>0</td><td>上海市</td><td>121.9225918</td><td>30.89900991</td><td></td><td></td></tr><tr><td>浙菜</td><td> 浦东新区</td><td>54</td><td>7.1</td><td>7.1</td><td>7.0</td><td>50</td><td>上海市</td><td>121.9225027</td><td>30.90187732</td><td></td><td></td></tr><tr><td>快餐</td><td> 浦东新区</td><td>50</td><td>6.8</td><td>7.0</td><td>6.9</td><td>31</td><td>上海市</td><td>121.9220313</td><td>30.89896156</td><td></td><td></td></tr><tr><td>西餐</td><td> 浦东新区</td><td>1321</td><td>8.5</td><td>8.3</td><td>7.8</td><td>70</td><td>上海市</td><td>121.9218625</td><td>30.89883681</td><td></td><td></td></tr><tr><td>西餐</td><td> 浦东新区</td><td>1321</td><td>8.5</td><td>8.3</td><td>7.8</td><td>70</td><td>上海市</td><td>121.9218625</td><td>30.89883681</td><td></td><td></td></tr><tr><td>西餐</td><td> 浦东新区</td><td>636</td><td>7.6</td><td>9.1</td><td>8.0</td><td>68</td><td>上海市</td><td>121.921295</td><td>30.89840868</td><td></td><td></td></tr><tr><td>西餐</td><td> 浦东新区</td><td>636</td><td>7.6</td><td>9.1</td><td>8.0</td><td>68</td><td>上海市</td><td>121.921295</td><td>30.89840868</td><td></td><td></td></tr><tr><td>西餐</td><td> 浦东新区</td><td>4</td><td>7.1</td><td>7.1</td><td>7.1</td><td>0</td><td>上海市</td><td>121.921241</td><td>30.89865659</td><td></td><td></td></tr><tr><td>粤菜</td><td> 浦东新区</td><td>1421</td><td>7.4</td><td>7.7</td><td>7.5</td><td>108</td><td>上海市</td><td>121.9211199</td><td>30.90117024</td><td></td><td></td></tr><tr><td>料理</td><td> 浦东新区</td><td>251</td><td>7.7</td><td>7.4</td><td>7.8</td><td>83</td><td>上海市</td><td>121.9209531</td><td>30.90110145</td><td></td><td></td></tr><tr><td>海鲜</td><td> 浦东新区</td><td>336</td><td>7.5</td><td>7.5</td><td>7.3</td><td>121</td><td>上海市</td><td>121.9207952</td><td>30.90122055</td><td></td><td></td></tr><tr><td>疆菜</td><td> 浦东新区</td><td>1</td><td>6.9</td><td>6.9</td><td>6.9</td><td>0</td><td>上海市</td><td>121.9206714</td><td>30.90034319</td><td></td><td></td></tr><tr><td>北菜</td><td> 浦东新区</td><td>0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0</td><td>上海市</td><td>121.9205592</td><td>30.90399516</td><td></td><td></td></tr><tr><td>北菜</td><td> 浦东新区</td><td>0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0</td><td>上海市</td><td>121.9205592</td><td>30.90399516</td><td></td><td></td></tr><tr><td>浙菜</td><td> 浦东新区</td><td>302</td><td>7.2</td><td>7.0</td><td>6.8</td><td>75</td><td>上海市</td><td>121.9204545</td><td>30.90105999</td><td></td><td></td></tr><tr><td>美食</td><td> 浦东新区</td><td>1</td><td>7.2</td><td>6.8</td><td>6.8</td><td>0</td><td>上海市</td><td>121.9204545</td><td>30.90086311</td><td></td><td></td></tr><tr><td>快餐</td><td> 浦东新区</td><td>10</td><td>7.5</td><td>7.5</td><td>7.6</td><td>0</td><td>上海市</td><td>121.9204375</td><td>30.90050434</td><td></td><td></td></tr><tr><td>浙菜</td><td> 浦东新区</td><td>243</td><td>7.9</td><td>7.5</td><td>7.3</td><td>64</td><td>上海市</td><td>121.9203087</td><td>30.89958501</td><td></td><td></td></tr><tr><td>啡厅</td><td> 浦东新区</td><td>121</td><td>6.6</td><td>6.9</td><td>6.6</td><td>55</td><td>上海市</td><td>121.9202718</td><td>30.89926423</td><td></td><td></td></tr><tr><td>快餐</td><td> 浦东新区</td><td>41</td><td>6.5</td><td>6.5</td><td>6.5</td><td>28</td><td>上海市</td><td>121.9202159</td><td>30.89828986</td><td></td><td></td></tr><tr><td>料理</td><td> 浦东新区</td><td>62</td><td>7.7</td><td>7.7</td><td>7.7</td><td>92</td><td>上海市</td><td>121.9202128</td><td>30.89952614</td><td></td><td></td></tr><tr><td>粤菜</td><td> 浦东新区</td><td>115</td><td>6.2</td><td>6.3</td><td>6.4</td><td>77</td><td>上海市</td><td>121.9202088</td><td>30.89910439</td><td></td><td></td></tr><tr><td>火锅</td><td> 浦东新区</td><td>259</td><td>6.8</td><td>6.9</td><td>6.8</td><td>92</td><td>上海市</td><td>121.9201878</td><td>30.89908143</td><td></td><td></td></tr><tr><td>湘菜</td><td> 浦东新区</td><td>606</td><td>7.2</td><td>7.3</td><td>7.2</td><td>64</td><td>上海市</td><td>121.920108</td><td>30.89787322</td><td></td><td></td></tr><tr><td>浙菜</td><td> 浦东新区</td><td>335</td><td>6.9</td><td>7.2</td><td>7.1</td><td>78</td><td>上海市</td><td>121.9197896</td><td>30.9052402</td><td></td><td></td></tr><tr><td>啡厅</td><td> 浦东新区</td><td>13</td><td>7.5</td><td>7.5</td><td>7.5</td><td>0</td><td>上海市</td><td>121.9178506</td><td>30.88596736</td><td></td><td></td></tr><tr><td>本菜</td><td> 浦东新区</td><td>0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0</td><td>上海市</td><td>121.9176016</td><td>30.88743572</td><td></td><td></td></tr><tr><td>美食</td><td> 浦东新区</td><td>4</td><td>7.4</td><td>7.2</td><td>7.4</td><td>0</td><td>上海市</td><td>121.9170283</td><td>30.88354151</td><td></td><td></td></tr><tr><td>海鲜</td><td> 浦东新区</td><td>43</td><td>7.3</td><td>7.3</td><td>7.4</td><td>95</td><td>上海市</td><td>121.9166172</td><td>30.88732165</td><td></td><td></td></tr><tr><td>粤菜</td><td> 浦东新区</td><td>0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0</td><td>上海市</td><td>121.9166053</td><td>30.88634623</td><td></td><td></td></tr><tr><td>海鲜</td><td> 浦东新区</td><td>9</td><td>7.4</td><td>7.6</td><td>7.6</td><td>0</td><td>上海市</td><td>121.9165933</td><td>30.88731568</td><td></td><td></td></tr><tr><td>快餐</td><td> 浦东新区</td><td>6</td><td>7.7</td><td>7.4</td><td>7.7</td><td>0</td><td>上海市</td><td>121.9161286</td><td>30.88655751</td><td></td><td></td></tr><tr><td>疆菜</td><td> 浦东新区</td><td>4</td><td>6.0</td><td>6.0</td><td>6.0</td><td>0</td><td>上海市</td><td>121.9161286</td><td>30.88655751</td><td></td><td></td></tr><tr><td>美食</td><td> 浦东新区</td><td>19</td><td>7.0</td><td>6.9</td><td>7.0</td><td>52</td><td>上海市</td><td>121.9158999</td><td>30.88454487</td><td></td><td></td></tr><tr><td>川菜</td><td> 浦东新区</td><td>8</td><td>7.2</td><td>7.2</td><td>7.3</td><td>0</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>火锅</td><td> 浦东新区</td><td>483</td><td>8.4</td><td>8.3</td><td>8.4</td><td>94</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>火锅</td><td> 浦东新区</td><td>9</td><td>7.4</td><td>7.1</td><td>7.1</td><td>0</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>助餐</td><td> 浦东新区</td><td>60</td><td>7.0</td><td>7.7</td><td>7.6</td><td>282</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>烧烤</td><td> 浦东新区</td><td>0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>美食</td><td> 浦东新区</td><td>13</td><td>7.5</td><td>7.5</td><td>7.5</td><td>0</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>啡厅</td><td> 浦东新区</td><td>166</td><td>7.0</td><td>7.6</td><td>6.9</td><td>81</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr></tbody></table></div>
+
+<h3 id="5-2-清洗后（前-50-行）"><a href="#5-2-清洗后（前-50-行）" class="headerlink" title="5.2 清洗后（前 50 行）"></a>5.2 清洗后（前 50 行）</h3><div style="overflow-x:auto;font-size:12px"><p class="note">清洗后数据：列数精简为 9 列，行政区已去空格，重复行已删除，评分 0 值已用中位数填充。</p><table border="1" cellspacing="0" cellpadding="3"><thead><tr><th>类别</th><th>行政区</th><th>点评数</th><th>口味</th><th>环境</th><th>服务</th><th>人均消费</th><th>Lng</th><th>Lat</th></tr></thead><tbody><tr><td>烧烤</td><td>浦东新区</td><td>176</td><td>8.0</td><td>8.6</td><td>7.9</td><td>124</td><td>121.9678597</td><td>30.88447665</td></tr><tr><td>美食</td><td>闵行区</td><td>2</td><td>6.1</td><td>6.5</td><td>6.3</td><td>0</td><td>121.9677809</td><td>30.88381825</td></tr><tr><td>粤菜</td><td>浦东新区</td><td>141</td><td>6.7</td><td>7.2</td><td>6.6</td><td>141</td><td>121.933142</td><td>30.89322409</td></tr><tr><td>海鲜</td><td>浦东新区</td><td>76</td><td>7.2</td><td>7.2</td><td>7.3</td><td>148</td><td>121.9260623</td><td>30.89986826</td></tr><tr><td>烧烤</td><td>浦东新区</td><td>600</td><td>7.2</td><td>7.6</td><td>7.0</td><td>143</td><td>121.9258774</td><td>30.90109977</td></tr><tr><td>本菜</td><td>嘉定区</td><td>69</td><td>8.2</td><td>8.9</td><td>8.4</td><td>66</td><td>121.925866</td><td>30.90638367</td></tr><tr><td>浙菜</td><td>浦东新区</td><td>21</td><td>7.0</td><td>7.0</td><td>6.9</td><td>146</td><td>121.9235668</td><td>30.90046394</td></tr><tr><td>海鲜</td><td>浦东新区</td><td>46</td><td>6.1</td><td>6.2</td><td>6.0</td><td>77</td><td>121.9226238</td><td>30.89948559</td></tr><tr><td>烧烤</td><td>浦东新区</td><td>4</td><td>6.9</td><td>6.9</td><td>6.9</td><td>0</td><td>121.9225918</td><td>30.89900991</td></tr><tr><td>浙菜</td><td>浦东新区</td><td>54</td><td>7.1</td><td>7.1</td><td>7.0</td><td>50</td><td>121.9225027</td><td>30.90187732</td></tr><tr><td>快餐</td><td>浦东新区</td><td>50</td><td>6.8</td><td>7.0</td><td>6.9</td><td>31</td><td>121.9220313</td><td>30.89896156</td></tr><tr><td>西餐</td><td>浦东新区</td><td>1321</td><td>8.5</td><td>8.3</td><td>7.8</td><td>70</td><td>121.9218625</td><td>30.89883681</td></tr><tr><td>西餐</td><td>浦东新区</td><td>636</td><td>7.6</td><td>9.1</td><td>8.0</td><td>68</td><td>121.921295</td><td>30.89840868</td></tr><tr><td>西餐</td><td>浦东新区</td><td>4</td><td>7.1</td><td>7.1</td><td>7.1</td><td>0</td><td>121.921241</td><td>30.89865659</td></tr><tr><td>粤菜</td><td>浦东新区</td><td>1421</td><td>7.4</td><td>7.7</td><td>7.5</td><td>108</td><td>121.9211199</td><td>30.90117024</td></tr><tr><td>料理</td><td>浦东新区</td><td>251</td><td>7.7</td><td>7.4</td><td>7.8</td><td>83</td><td>121.9209531</td><td>30.90110145</td></tr><tr><td>海鲜</td><td>浦东新区</td><td>336</td><td>7.5</td><td>7.5</td><td>7.3</td><td>121</td><td>121.9207952</td><td>30.90122055</td></tr><tr><td>疆菜</td><td>浦东新区</td><td>1</td><td>6.9</td><td>6.9</td><td>6.9</td><td>0</td><td>121.9206714</td><td>30.90034319</td></tr><tr><td>北菜</td><td>浦东新区</td><td>0</td><td>7.3</td><td>7.2</td><td>7.3</td><td>0</td><td>121.9205592</td><td>30.90399516</td></tr><tr><td>浙菜</td><td>浦东新区</td><td>302</td><td>7.2</td><td>7.0</td><td>6.8</td><td>75</td><td>121.9204545</td><td>30.90105999</td></tr><tr><td>美食</td><td>浦东新区</td><td>1</td><td>7.2</td><td>6.8</td><td>6.8</td><td>0</td><td>121.9204545</td><td>30.90086311</td></tr><tr><td>快餐</td><td>浦东新区</td><td>10</td><td>7.5</td><td>7.5</td><td>7.6</td><td>0</td><td>121.9204375</td><td>30.90050434</td></tr><tr><td>浙菜</td><td>浦东新区</td><td>243</td><td>7.9</td><td>7.5</td><td>7.3</td><td>64</td><td>121.9203087</td><td>30.89958501</td></tr><tr><td>啡厅</td><td>浦东新区</td><td>121</td><td>6.6</td><td>6.9</td><td>6.6</td><td>55</td><td>121.9202718</td><td>30.89926423</td></tr><tr><td>快餐</td><td>浦东新区</td><td>41</td><td>6.5</td><td>6.5</td><td>6.5</td><td>28</td><td>121.9202159</td><td>30.89828986</td></tr><tr><td>料理</td><td>浦东新区</td><td>62</td><td>7.7</td><td>7.7</td><td>7.7</td><td>92</td><td>121.9202128</td><td>30.89952614</td></tr><tr><td>粤菜</td><td>浦东新区</td><td>115</td><td>6.2</td><td>6.3</td><td>6.4</td><td>77</td><td>121.9202088</td><td>30.89910439</td></tr><tr><td>火锅</td><td>浦东新区</td><td>259</td><td>6.8</td><td>6.9</td><td>6.8</td><td>92</td><td>121.9201878</td><td>30.89908143</td></tr><tr><td>湘菜</td><td>浦东新区</td><td>606</td><td>7.2</td><td>7.3</td><td>7.2</td><td>64</td><td>121.920108</td><td>30.89787322</td></tr><tr><td>浙菜</td><td>浦东新区</td><td>335</td><td>6.9</td><td>7.2</td><td>7.1</td><td>78</td><td>121.9197896</td><td>30.9052402</td></tr><tr><td>啡厅</td><td>浦东新区</td><td>13</td><td>7.5</td><td>7.5</td><td>7.5</td><td>0</td><td>121.9178506</td><td>30.88596736</td></tr><tr><td>本菜</td><td>浦东新区</td><td>0</td><td>7.3</td><td>7.2</td><td>7.3</td><td>0</td><td>121.9176016</td><td>30.88743572</td></tr><tr><td>美食</td><td>浦东新区</td><td>4</td><td>7.4</td><td>7.2</td><td>7.4</td><td>0</td><td>121.9170283</td><td>30.88354151</td></tr><tr><td>海鲜</td><td>浦东新区</td><td>43</td><td>7.3</td><td>7.3</td><td>7.4</td><td>95</td><td>121.9166172</td><td>30.88732165</td></tr><tr><td>粤菜</td><td>浦东新区</td><td>0</td><td>7.3</td><td>7.2</td><td>7.3</td><td>0</td><td>121.9166053</td><td>30.88634623</td></tr><tr><td>海鲜</td><td>浦东新区</td><td>9</td><td>7.4</td><td>7.6</td><td>7.6</td><td>0</td><td>121.9165933</td><td>30.88731568</td></tr><tr><td>快餐</td><td>浦东新区</td><td>6</td><td>7.7</td><td>7.4</td><td>7.7</td><td>0</td><td>121.9161286</td><td>30.88655751</td></tr><tr><td>疆菜</td><td>浦东新区</td><td>4</td><td>6.0</td><td>6.0</td><td>6.0</td><td>0</td><td>121.9161286</td><td>30.88655751</td></tr><tr><td>美食</td><td>浦东新区</td><td>19</td><td>7.0</td><td>6.9</td><td>7.0</td><td>52</td><td>121.9158999</td><td>30.88454487</td></tr><tr><td>川菜</td><td>浦东新区</td><td>8</td><td>7.2</td><td>7.2</td><td>7.3</td><td>0</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>火锅</td><td>浦东新区</td><td>483</td><td>8.4</td><td>8.3</td><td>8.4</td><td>94</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>助餐</td><td>浦东新区</td><td>60</td><td>7.0</td><td>7.7</td><td>7.6</td><td>282</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>烧烤</td><td>浦东新区</td><td>0</td><td>7.3</td><td>7.2</td><td>7.3</td><td>0</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>美食</td><td>浦东新区</td><td>13</td><td>7.5</td><td>7.5</td><td>7.5</td><td>0</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>啡厅</td><td>浦东新区</td><td>166</td><td>7.0</td><td>7.6</td><td>6.9</td><td>81</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>助餐</td><td>浦东新区</td><td>25</td><td>6.6</td><td>7.1</td><td>7.2</td><td>77</td><td>121.9157347</td><td>30.88749229</td></tr><tr><td>龙虾</td><td>浦东新区</td><td>0</td><td>7.3</td><td>7.2</td><td>7.3</td><td>0</td><td>121.9157347</td><td>30.88749229</td></tr><tr><td>北菜</td><td>浦东新区</td><td>3</td><td>7.2</td><td>7.0</td><td>7.2</td><td>0</td><td>121.9156478</td><td>30.88716355</td></tr><tr><td>料理</td><td>浦东新区</td><td>2</td><td>7.0</td><td>7.0</td><td>7.0</td><td>39</td><td>121.9156478</td><td>30.88716355</td></tr><tr><td>西餐</td><td>浦东新区</td><td>5</td><td>7.5</td><td>7.5</td><td>7.7</td><td>0</td><td>121.9156478</td><td>30.88716355</td></tr></tbody></table></div>
+
+<h2 id="六、手工清洗与程序自动化清洗的对比"><a href="#六、手工清洗与程序自动化清洗的对比" class="headerlink" title="六、手工清洗与程序自动化清洗的对比"></a>六、手工清洗与程序自动化清洗的对比</h2><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>手工清洗（Excel）</th>
+<th>程序自动化清洗（Python + Pandas）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据量</td>
+<td>9 万多行，逐行翻看几乎不可行</td>
+<td>一次运行，几十秒内完成全部步骤</td>
+</tr>
+<tr>
+<td>重复性操作</td>
+<td>筛选、复制、粘贴、下拉填充，机械且容易漏</td>
+<td>一行 <code>drop_duplicates</code>、<code>fillna</code> 完成，规则固定</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>不同人、不同时间结果可能不一样</td>
+<td>每次运行结果完全一致，可复现</td>
+</tr>
+<tr>
+<td>规则调整</td>
+<td>改一个条件要重做一遍</td>
+<td>改一个参数重跑即可，便于对比</td>
+</tr>
+<tr>
+<td>人工价值</td>
+<td>判断规则、理解业务、检查异常</td>
+<td>需要人来定义“什么算脏数据”和中位数填充是否合理</td>
+</tr>
+</tbody></table>
+<p>手工清洗的难点不在于“难”，而在于“重复”——同一套动作要做几万次，人越到后面越容易疲惫、漏看、抄错。脚本把重复动作固定成了可复用的流程，把人的时间省下来用于定规则和检查结果。</p>
+<h2 id="七、实践反思：工具如何提升劳动效率"><a href="#七、实践反思：工具如何提升劳动效率" class="headerlink" title="七、实践反思：工具如何提升劳动效率"></a>七、实践反思：工具如何提升劳动效率</h2><p>写脚本前，我以为数据清洗就是“删删改改”。真正跑起来才发现，<strong>最费脑子的是判断，而不是敲命令</strong>：评分里的 0 是“没评分”还是“评分就是 0”，直接用 0 参与计算会把平均值拉低，所以要先识别成伪缺失再用中位数填充；坐标越界删掉之前，也要想清楚这些是录入错误还是真实位置。这些判断程序自己不会做，得由人根据数据含义来决定，再把决定写进规则里——这正是自动化替代不了的部分。</p>
+<p>其次是规则要经得起检验。每一步我都核对行数变化（96398 → 77684 → 64153 → 64038 → 64029），确认没有误删。数据清洗看起来枯燥，但它让我理解了课程里说的“工具赋能劳动”：人负责判断和负责，工具负责重复和准确，两者配合才能把一件繁琐的事做成可交付的成果。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://kdy15677412829-collab.github.io">彭浩銘</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://kdy15677412829-collab.github.io/2026/12/23/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/">https://kdy15677412829-collab.github.io/2026/12/23/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://kdy15677412829-collab.github.io" target="_blank">penghaoming 的劳动纪实</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">劳动教育</a><a class="post-meta__tags" href="/tags/Python/">Python</a><a class="post-meta__tags" href="/tags/Pandas/">Pandas</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">数据清洗</a></div><div class="post-share"><div class="social-share" data-image="/img/cover-data.svg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/23/%E4%B9%90%E4%B8%9A%E4%B8%AD%E5%9B%BD%E7%AC%AC%E4%BA%8C%E5%AD%A3%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" title="《乐业中国·第二季》观影记录"><img class="cover" src="/img/cover-career.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">《乐业中国·第二季》观影记录</div></div><div class="info-2"><div class="info-item-1">一、带着问题看《乐业中国·第二季》四集以年龄为轴，拍下了二十岁到六十岁的普通劳动者：为技能大赛挤时间的王星星、在上海做陪诊员的牛森森、把驾驶室当家的卡车夫妇、排查隐患的试飞员、帮听障孩子学说话的语言康复师。 二、流程能替代的部分查号、排队、取报告，自助机和线上平台已经承担了大部分，以后还会更多。货车导航、油耗监控、远程调度也在被系统接管。这些环节重复、规则清楚，交给机器更准更快。 三、流程替代不了的部分可陪诊员替代不了。老人听不清医嘱，需要有人替他再问一遍；家属不在身边，需要有人在走廊里说一句别怕；医生讲得快，需要有人把话翻成能听懂的。试飞员在试飞中发现的异常、康复师一遍遍纠正孩子的发音，也一样：机器做得快，但判断、沟通、耐心和情绪，还得有人在场。这些劳动琐碎、难以量化，却决定了把事情做成的最后一段路，也正因如此更值得被看见。 四、我的一点体会纪录片最打动我的是他们和工作的关系——不是“靠一份工活着”那么单薄，而是在工作里看见自己被需要。我学的是带数据处理内容的专业，以后大概也会整天和重复操作打交道。写脚本替人省下时间之后，省下的精力应该用到更需要判断的地方。让机器承担重复，让人...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/23/%E4%B9%90%E4%B8%9A%E4%B8%AD%E5%9B%BD%E7%AC%AC%E4%BA%8C%E5%AD%A3%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" title="《乐业中国·第二季》观影记录"><img class="cover" src="/img/cover-career.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-23</div><div class="info-item-2">《乐业中国·第二季》观影记录</div></div><div class="info-2"><div class="info-item-1">一、带着问题看《乐业中国·第二季》四集以年龄为轴，拍下了二十岁到六十岁的普通劳动者：为技能大赛挤时间的王星星、在上海做陪诊员的牛森森、把驾驶室当家的卡车夫妇、排查隐患的试飞员、帮听障孩子学说话的语言康复师。 二、流程能替代的部分查号、排队、取报告，自助机和线上平台已经承担了大部分，以后还会更多。货车导航、油耗监控、远程调度也在被系统接管。这些环节重复、规则清楚，交给机器更准更快。 三、流程替代不了的部分可陪诊员替代不了。老人听不清医嘱，需要有人替他再问一遍；家属不在身边，需要有人在走廊里说一句别怕；医生讲得快，需要有人把话翻成能听懂的。试飞员在试飞中发现的异常、康复师一遍遍纠正孩子的发音，也一样：机器做得快，但判断、沟通、耐心和情绪，还得有人在场。这些劳动琐碎、难以量化，却决定了把事情做成的最后一段路，也正因如此更值得被看见。 四、我的一点体会纪录片最打动我的是他们和工作的关系——不是“靠一份工活着”那么单薄，而是在工作里看见自己被需要。我学的是带数据处理内容的专业，以后大概也会整天和重复操作打交道。写脚本替人省下时间之后，省下的精力应该用到更需要判断的地方。让机器承担重复，让人...</div></div></div></a><a class="pagination-related" href="/2026/12/23/%E5%A5%87%E8%BF%B9%C2%B7%E7%AC%A8%E5%B0%8F%E5%AD%A9%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" title="《奇迹·笨小孩》观影记录"><img class="cover" src="/img/cover-film.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-23</div><div class="info-item-2">《奇迹·笨小孩》观影记录</div></div><div class="info-2"><div class="info-item-1">一、影片里的劳动场景《奇迹·笨小孩》讲的是深圳华强北，二十岁的景浩带着一群别人眼里的“边缘人”开小厂，靠翻新手机配件给妹妹凑手术费。拆机、分类、清洗、质检、打包、赶交期，这些活每天都在重复。 二、三类劳动如何撑起一条产线拆解和分拣是重复、标准化的体力劳动，今天用视觉识别加机械臂完全可以做得更稳更快。但良率判断靠的是老师傅的手感和经验——哪块主板还能用、哪颗芯片有暗伤，得用手摸、用眼看。客户临时改交期、供应商卡住，需要有人半夜去谈、去协调。厂里缺钱、缺人、缺工位，是景浩拿自己的信用和违约风险在顶。体力、技能、组织决策，三类劳动缺一条，订单就交不出去。 三、自动化替代不了的部分机器能替代重复动作，替代不了异常判断和责任承担。工人各有短板——听力障碍的、年纪大的、刚出社会的——却各站一个工位，靠的是彼此补位和信任。这种“看不见的劳动”，恰恰是小厂能活下来的原因。 四、结合我自己的专业我学的是数据处理方向。用脚本批量清洗表格，几万行几秒钟跑完，比手工标记快得多；但数据算不算“脏”、中位数该不该填、越界坐标删掉会不会丢信息，这些规则还得人来定。工具把人从重复里解放出来，前提是有人愿意也能为...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.svg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">彭浩銘</div><div class="author-info-description">《劳动教育》课程个人纪实主页：观影思考、Python 数据清洗实践与 Hexo 博客搭建记录。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">3</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">6</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/penghaoming"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">劳动教育课程个人纪实主页：两篇观影记录 + Python 数据清洗实践 + Hexo 博客搭建记录。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%AE%9E%E8%B7%B5%E8%83%8C%E6%99%AF%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E6%B8%85%E6%B4%97%E6%95%B0%E6%8D%AE"><span class="toc-number">1.</span> <span class="toc-text">一、实践背景：为什么需要清洗数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E6%95%B0%E6%8D%AE%E6%9D%A5%E6%BA%90%E4%B8%8E%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">2.</span> <span class="toc-text">二、数据来源与原始数据的问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E6%B8%85%E6%B4%97%E6%80%9D%E8%B7%AF%E4%B8%8E%E6%8A%80%E6%9C%AF%E6%96%B9%E6%A1%88"><span class="toc-number">3.</span> <span class="toc-text">三、清洗思路与技术方案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81Python-%E5%AE%9E%E7%8E%B0%E8%BF%87%E7%A8%8B"><span class="toc-number">4.</span> <span class="toc-text">四、Python 实现过程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E6%B8%85%E6%B4%97%E5%89%8D%E5%90%8E%E7%9A%84%E7%BB%93%E6%9E%9C%E5%AF%B9%E6%AF%94"><span class="toc-number">5.</span> <span class="toc-text">五、清洗前后的结果对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E6%B8%85%E6%B4%97%E5%89%8D%EF%BC%88%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E5%89%8D-50-%E8%A1%8C%EF%BC%89"><span class="toc-number">5.1.</span> <span class="toc-text">5.1 清洗前（原始数据前 50 行）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E6%B8%85%E6%B4%97%E5%90%8E%EF%BC%88%E5%89%8D-50-%E8%A1%8C%EF%BC%89"><span class="toc-number">5.2.</span> <span class="toc-text">5.2 清洗后（前 50 行）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E6%89%8B%E5%B7%A5%E6%B8%85%E6%B4%97%E4%B8%8E%E7%A8%8B%E5%BA%8F%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B8%85%E6%B4%97%E7%9A%84%E5%AF%B9%E6%AF%94"><span class="toc-number">6.</span> <span class="toc-text">六、手工清洗与程序自动化清洗的对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E5%AE%9E%E8%B7%B5%E5%8F%8D%E6%80%9D%EF%BC%9A%E5%B7%A5%E5%85%B7%E5%A6%82%E4%BD%95%E6%8F%90%E5%8D%87%E5%8A%B3%E5%8A%A8%E6%95%88%E7%8E%87"><span class="toc-number">7.</span> <span class="toc-text">七、实践反思：工具如何提升劳动效率</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/23/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/" title="Python 数据清洗实践记录"><img src="/img/cover-data.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Python 数据清洗实践记录"/></a><div class="content"><a class="title" href="/2026/12/23/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/" title="Python 数据清洗实践记录">Python 数据清洗实践记录</a><time datetime="2026-12-23T03:00:00.000Z" title="发表于 2026-12-23 11:00:00">2026-12-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/23/%E4%B9%90%E4%B8%9A%E4%B8%AD%E5%9B%BD%E7%AC%AC%E4%BA%8C%E5%AD%A3%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" title="《乐业中国·第二季》观影记录"><img src="/img/cover-career.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="《乐业中国·第二季》观影记录"/></a><div class="content"><a class="title" href="/2026/12/23/%E4%B9%90%E4%B8%9A%E4%B8%AD%E5%9B%BD%E7%AC%AC%E4%BA%8C%E5%AD%A3%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" title="《乐业中国·第二季》观影记录">《乐业中国·第二季》观影记录</a><time datetime="2026-12-23T02:30:00.000Z" title="发表于 2026-12-23 10:30:00">2026-12-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/23/%E5%A5%87%E8%BF%B9%C2%B7%E7%AC%A8%E5%B0%8F%E5%AD%A9%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" title="《奇迹·笨小孩》观影记录"><img src="/img/cover-film.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="《奇迹·笨小孩》观影记录"/></a><div class="content"><a class="title" href="/2026/12/23/%E5%A5%87%E8%BF%B9%C2%B7%E7%AC%A8%E5%B0%8F%E5%AD%A9%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" title="《奇迹·笨小孩》观影记录">《奇迹·笨小孩》观影记录</a><time datetime="2026-12-23T02:00:00.000Z" title="发表于 2026-12-23 10:00:00">2026-12-23</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 彭浩銘</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script src="/js/home-overview.js" defer></script></div></body></html>
