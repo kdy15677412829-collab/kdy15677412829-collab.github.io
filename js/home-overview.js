@@ -13,7 +13,7 @@
       '<div class="lab-head">',
       '  <span class="lab-kicker">劳动教育 · 课程实践成果</span>',
       '  <h2 class="lab-title">劳动 · 工具 · 技术</h2>',
-      '  <p class="lab-sub">工具把重复交给程序，把判断、责任和耐心留给人。</p>',
+      '  <p class="lab-sub">三个阶段的学习记录：先从影像里认识劳动，再用工具处理真实数据，最后把成果沉淀成这个博客。</p>',
       '</div>',
       '<div class="lab-grid">',
       '  <a class="lab-card" href="/2026/12/23/奇迹·笨小孩观影记录/">',
